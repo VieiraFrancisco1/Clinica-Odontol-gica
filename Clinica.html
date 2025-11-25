@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Sistema Clínica</title>
+</head>
+
+<body style="background:#8093ac;font-family:Arial;margin:0">
+
+<h2 style="text-align:center;margin-top:25px">Clínica Odontológica</h2>
+
+<!-- LOGIN / CADASTRO -->
+<div id="areaLogin" style="border:1px solid #ccc;padding:20px;width:330px;margin:20px auto;border-radius:5px;background:rgb(233, 228, 228)">
+  <h3 style="text-align:center;margin-top:0">Login</h3>
+
+  Usuário:
+  <input id="loginUser" style="width:100%;padding:6px;margin-top:3px"><br><br>
+  Senha:
+  <input id="loginPass" type="password" style="width:100%;padding:6px;margin-top:3px"><br><br>
+
+  <button onclick="fazerLogin()" style="width:100%;padding:8px;background:#1b4f72;color:white;border:none;border-radius:4px">Entrar</button>
+
+  <hr style="margin:18px 0">
+
+  <h4 style="text-align:center;margin:0 0 10px 0">Criar usuário</h4>
+  <input id="cadUser" style="width:100%;padding:6px" placeholder="Usuário"><br><br>
+  <input id="cadPass" type="password" style="width:100%;padding:6px" placeholder="Senha"><br><br>
+
+  <select id="cadFuncao" style="width:100%;padding:6px">
+    <option>Secretária</option>
+    <option>Dentista</option>
+    <option>Administrador</option>
+  </select><br><br>
+
+  <button onclick="criarUsuario()" style="width:100%;padding:8px;background:#0d8c3f;color:white;border:none;border-radius:4px">Cadastrar</button>
+</div>
+
+
+<!-- SISTEMA -->
+<div id="app" style="display:none;max-width:1000px;margin:25px auto;background:white;border-radius:6px;padding:20px">
+
+  <div style="display:flex;justify-content:space-between;align-items:center">
+    <div>
+      <h3 style="margin:0">Painel do Sistema</h3>
+      <span style="font-size:13px;color:#555">Usuário logado: <span id="infoUsuario"></span></span>
+    </div>
+    <button onclick="sairDoSistema()" style="background:#c0392b;color:white;border:none;padding:6px 12px;border-radius:4px">Sair</button>
+  </div>
+  <hr>
+
+  <div id="msg" style="display:none;background:#d5f7d5;border:1px solid #2e7d32;padding:6px;border-radius:4px;margin-bottom:10px"></div>
+
+  <!-- MENU -->
+  <div id="menuPrincipal">
+    <button id="btnMenuPac" onclick="abrirAba('pacientes')" style="padding:8px 15px;margin:3px">Pacientes</button>
+    <button id="btnMenuPront" onclick="abrirAba('prontuario')" style="padding:8px 15px;margin:3px">Prontuário</button>
+    <button id="btnMenuCon" onclick="abrirAba('consultas')" style="padding:8px 15px;margin:3px">Consultas</button>
+    <button id="btnMenuFin" onclick="abrirAba('financeiro')" style="padding:8px 15px;margin:3px">Financeiro</button>
+  </div>
+
+  <!-- PACIENTES -->
+  <div id="secPacientes" style="display:none;margin-top:15px">
+    <button onclick="voltarMenu()" style="margin-bottom:10px;padding:5px 12px">⬅ Voltar</button>
+    <h3>Cadastro de Pacientes</h3>
+
+    <input id="pNome" placeholder="Nome" style="width:100%;padding:6px"><br><br>
+    <input id="pTel" placeholder="Telefone" style="width:100%;padding:6px"><br><br>
+    <input id="pEnd" placeholder="Endereço" style="width:100%;padding:6px"><br><br>
+    <input id="pNasc" type="date" style="width:100%;padding:6px"><br><br>
+    <input id="pCpf" placeholder="CPF" style="width:100%;padding:6px"><br><br>
+
+    <button onclick="salvarPaciente()" style="padding:6px 10px">Salvar paciente</button>
+
+    <h4 style="margin-top:18px">Pacientes cadastrados</h4>
+    <table border="1" width="100%">
+      <thead><tr><th>Nome</th><th>Telefone</th><th>CPF</th></tr></thead>
+      <tbody id="tbPac"></tbody>
+    </table>
+  </div>
+
+  <!-- PRONTUARIO -->
+  <div id="secProntuario" style="display:none;margin-top:15px">
+    <button onclick="voltarMenu()" style="margin-bottom:10px;padding:5px 12px">⬅ Voltar</button>
+    <h3>Prontuário</h3>
+
+    Paciente:
+    <select id="histPacienteSelect" style="width:100%;padding:6px"></select><br><br>
+
+    Tipo de informação:
+    <select id="histTipo" style="width:100%;padding:6px">
+      <option>Tratamento</option>
+      <option>Evolução</option>
+      <option>Alergia</option>
+      <option>Observação</option>
+    </select><br><br>
+
+    Registro:
+    <textarea id="histTexto" rows="3" style="width:100%;padding:6px"></textarea><br><br>
+
+    <button onclick="salvarHistorico()" style="padding:6px 10px">Salvar no prontuário</button>
+
+    <h4 style="margin-top:18px">Histórico</h4>
+    <table border="1" width="100%">
+      <thead><tr><th>Data</th><th>Tipo</th><th>Texto</th><th>Profissional</th></tr></thead>
+      <tbody id="tbHist"></tbody>
+    </table>
+  </div>
+
+
+  <!-- CONSULTAS -->
+  <div id="secConsultas" style="display:none;margin-top:15px">
+    <button onclick="voltarMenu()" style="margin-bottom:10px;padding:5px 12px">⬅ Voltar</button>
+    <h3>Consultas / Agenda</h3>
+
+    <div id="formConsulta">
+      Paciente: <select id="cPaciente" style="width:100%;padding:6px"></select><br><br>
+      Dentista: <select id="cDentista" style="width:100%;padding:6px"></select><br><br>
+      Data: <input id="cData" type="date" style="width:100%;padding:6px"><br><br>
+      Hora: <input id="cHora" type="time" style="width:100%;padding:6px"><br><br>
+      Procedimento:
+      <select id="cTipo" style="width:100%;padding:6px">
+        <option>Limpeza</option><option>Restauração</option><option>Canal</option><option>Clareamento</option><option>Outro</option>
+      </select><br><br>
+      Valor: <input id="cValor" type="number" style="width:100%;padding:6px"><br><br>
+      Status:
+      <select id="cStatus" style="width:100%;padding:6px">
+        <option>Pago</option><option>Pendente</option>
+      </select><br><br>
+      <button onclick="salvarConsulta()" style="padding:6px 10px">Salvar consulta</button>
+    </div>
+
+    <h4 style="margin-top:18px">Agenda</h4>
+    <table border="1" width="100%">
+      <thead><tr><th>Paciente</th><th>Dentista</th><th>Data</th><th>Hora</th><th>Tratamento</th><th>Valor</th><th>Status</th><th>Lembrete</th></tr></thead>
+      <tbody id="tbCons"></tbody>
+    </table>
+  </div>
+
+
+  <!-- FINANCEIRO -->
+  <div id="secFinanceiro" style="display:none;margin-top:15px">
+    <button onclick="voltarMenu()" style="margin-bottom:10px;padding:5px 12px">⬅ Voltar</button>
+    <h3>Financeiro</h3>
+    <div id="resumo" style="margin-bottom:10px"></div>
+    <table border="1" width="100%">
+      <thead><tr><th>Paciente</th><th>Data</th><th>Valor</th><th>Status</th></tr></thead>
+      <tbody id="tbFin"></tbody>
+    </table>
+  </div>
+</div>
+
+
+
+<!-- JAVASCRIPT -->
+<script>
+// banco interno simples
+let usuarios = [{user:"admin",pass:"123",funcao:"Administrador"}]
+let pacientes = []
+let consultas = []
+let usuarioLogado = null
+
+function mostrarMsg(t){
+  msg.innerText = t
+  msg.style.display = "block"
+  setTimeout(()=>msg.style.display="none",2000)
+}
+
+// LOGIN
+function fazerLogin(){
+  let u = loginUser.value.trim()
+  let p = loginPass.value
+  let achou = usuarios.find(a => a.user==u && a.pass==p)
+  if(!achou){ alert("Usuário ou senha errados"); return }
+  usuarioLogado = achou
+  areaLogin.style.display="none"
+  app.style.display="block"
+  infoUsuario.innerText = usuarioLogado.user+" - "+usuarioLogado.funcao
+  configurarMenus()
+  atualizarDentistas()
+  atualizarPacientes()
+  atualizarConsultas()
+  atualizarFinanceiro()
+  mostrarMsg("Login feito com sucesso")
+}
+
+// criar usuário
+function criarUsuario(){
+  let u = cadUser.value.trim()
+  let p = cadPass.value
+  let f = cadFuncao.value
+  if(!u || !p){ alert("Informe usuário e senha"); return }
+  usuarios.push({user:u,pass:p,funcao:f})
+  cadUser.value=""; cadPass.value=""
+  atualizarDentistas()
+  mostrarMsg("Usuário cadastrado")
+}
+
+// sair
+function sairDoSistema(){
+  usuarioLogado = null
+  app.style.display="none"
+  areaLogin.style.display="block"
+}
+
+// menu por perfil
+function configurarMenus(){
+  btnMenuPac.style.display="inline-block"
+  btnMenuPront.style.display="inline-block"
+  btnMenuCon.style.display="inline-block"
+  btnMenuFin.style.display="inline-block"
+  formConsulta.style.display="block"
+
+  if(usuarioLogado.funcao=="Secretária"){
+    btnMenuPront.style.display="none"
+    btnMenuFin.style.display="none"
+  }
+  if(usuarioLogado.funcao=="Dentista"){
+    btnMenuPac.style.display="none"
+    formConsulta.style.display="none"
+  }
+}
+
+// abas
+function ocultarTudo(){
+  secPacientes.style.display="none"
+  secProntuario.style.display="none"
+  secConsultas.style.display="none"
+  secFinanceiro.style.display="none"
+}
+
+function abrirAba(nome){
+  ocultarTudo()
+  if(usuarioLogado.funcao=="Secretária" && (nome=="prontuario"||nome=="financeiro")){alert("Sem acesso");return}
+  if(usuarioLogado.funcao=="Dentista" && nome=="pacientes"){alert("Sem acesso");return}
+  if(nome=="pacientes")secPacientes.style.display="block"
+  if(nome=="prontuario")secProntuario.style.display="block"
+  if(nome=="consultas")secConsultas.style.display="block"
+  if(nome=="financeiro")secFinanceiro.style.display="block"
+}
+
+function voltarMenu(){ ocultarTudo() }
+
+
+// DENTISTAS PARA SELECT
+function atualizarDentistas(){
+  cDentista.innerHTML = ""
+  usuarios.filter(a => a.funcao=="Dentista").forEach(d=>{
+    cDentista.innerHTML += "<option>"+d.user+"</option>"
+  })
+}
+
+
+// PACIENTES
+function salvarPaciente(){
+  if(usuarioLogado.funcao=="Dentista"){ alert("Dentista não cadastra paciente"); return }
+  let nome = pNome.value.trim()
+  let tel = pTel.value.trim()
+  let end = pEnd.value.trim()
+  let nasc = pNasc.value
+  let cpf = pCpf.value.trim()
+  if(!nome||!tel||!end||!nasc||!cpf){ alert("Preencha tudo"); return }
+
+  pacientes.push({id:pacientes.length+1,nome,telefone:tel,endereco:end,nasc,cpf,hist:[]})
+  pNome.value="";pTel.value="";pEnd.value="";pNasc.value="";pCpf.value=""
+  atualizarPacientes()
+  mostrarMsg("Paciente salvo")
+}
+
+function listaPermitida(){
+  if(usuarioLogado.funcao!="Dentista") return pacientes
+  let atendidos = consultas.filter(c=>c.dentista==usuarioLogado.user).map(c=>c.paciente)
+  atendidos = [...new Set(atendidos)]
+  return pacientes.filter(p=>atendidos.includes(p.nome))
+}
+
+function atualizarPacientes(){
+  let lista = listaPermitida()
+  tbPac.innerHTML = ""
+  lista.forEach(p=>{
+    tbPac.innerHTML += `<tr><td>${p.nome}</td><td>${p.telefone}</td><td>${p.cpf}</td></tr>`
+  })
+  cPaciente.innerHTML = ""
+  histPacienteSelect.innerHTML = ""
+  lista.forEach(p=>{
+    let opt = `<option value="${p.id}">${p.nome}</option>`
+    cPaciente.innerHTML += opt
+    histPacienteSelect.innerHTML += opt
+  })
+  mostrarHistorico()
+}
+
+
+// PRONTUÁRIO
+function salvarHistorico(){
+  let id = histPacienteSelect.value
+  let pac = pacientes.find(p=>p.id==id)
+  let texto = histTexto.value.trim()
+  if(!texto){ alert("Digite algo"); return }
+  if(usuarioLogado.funcao=="Dentista"){
+    let ok = consultas.some(c=>c.dentista==usuarioLogado.user && c.paciente==pac.nome)
+    if(!ok){ alert("Esse paciente não está na sua agenda"); return }
+  }
+  pac.hist.push({
+    data:new Date().toLocaleDateString("pt-BR"),
+    tipo:histTipo.value,
+    texto,
+    usuario:usuarioLogado.user
+  })
+  histTexto.value=""
+  mostrarHistorico()
+  mostrarMsg("Histórico adicionado")
+}
+
+function mostrarHistorico(){
+  tbHist.innerHTML = ""
+  let pac = pacientes.find(p=>p.id==histPacienteSelect.value)
+  if(!pac) return
+  pac.hist.forEach(h=>{
+    tbHist.innerHTML += `<tr><td>${h.data}</td><td>${h.tipo}</td><td>${h.texto}</td><td>${h.usuario}</td></tr>`
+  })
+}
+histPacienteSelect.onchange = mostrarHistorico
+
+
+// CONSULTAS
+function salvarConsulta(){
+  if(usuarioLogado.funcao=="Dentista"){alert("Dentista não cria consulta");return}
+  let pac = pacientes.find(p=>p.id==cPaciente.value)
+  if(!pac || !cDentista.value || !cData.value || !cHora.value || !cTipo.value || !cValor.value){
+    alert("Preencha tudo"); return
+  }
+  let v = Number(cValor.value)
+  if(isNaN(v) || v<=0){ alert("Valor inválido"); return }
+
+  consultas.push({
+    paciente:pac.nome,
+    dentista:cDentista.value,
+    data:cData.value,
+    hora:cHora.value,
+    tipo:cTipo.value,
+    valor:v,
+    status:cStatus.value
+  })
+  cData.value="";cHora.value="";cValor.value="";cStatus.value="Pago";cTipo.value="Limpeza"
+  atualizarConsultas(); atualizarFinanceiro(); atualizarPacientes()
+  mostrarMsg("Consulta salva")
+}
+
+function atualizarConsultas(){
+  tbCons.innerHTML = ""
+  consultas.forEach((c,i)=>{
+    if(usuarioLogado.funcao=="Dentista" && c.dentista!=usuarioLogado.user) return
+    tbCons.innerHTML += `<tr>
+      <td>${c.paciente}</td><td>${c.dentista}</td><td>${c.data}</td><td>${c.hora}</td>
+      <td>${c.tipo}</td><td>${c.valor.toFixed(2)}</td><td>${c.status}</td>
+      <td><button onclick="lembrar(${i})">Lembrete</button></td>
+    </tr>`
+  })
+}
+
+function lembrar(i){
+  let c = consultas[i]
+  alert("Mensagem:\nOlá "+c.paciente+", lembramos da consulta dia "+c.data+" às "+c.hora+" com "+c.dentista)
+}
+
+
+// FINANCEIRO
+function atualizarFinanceiro(){
+  tbFin.innerHTML = ""
+  let recebido = 0, pend = 0, tipos = {}
+  consultas.forEach(c=>{
+    if(usuarioLogado.funcao=="Dentista" && c.dentista!=usuarioLogado.user) return
+    if(c.status=="Pago") recebido += c.valor
+    else pend += c.valor
+    tipos[c.tipo] = (tipos[c.tipo]||0) + 1
+    tbFin.innerHTML += `<tr><td>${c.paciente}</td><td>${c.data}</td><td>${c.valor.toFixed(2)}</td><td>${c.status}</td></tr>`
+  })
+
+  let txt = `Total recebido: R$ ${recebido.toFixed(2)}<br>
+             Total pendente: R$ ${pend.toFixed(2)}<br><br>
+             <b>Tratamentos mais comuns:</b><br>`
+
+  for(let t in tipos){
+    txt += `${t}: ${tipos[t]} <div style="background:#4caf50;height:8px;width:${tipos[t]*20}px;margin:2px 0"></div>`
+  }
+
+  resumo.innerHTML = txt
+}
+</script>
+
+</body>
+</html>
